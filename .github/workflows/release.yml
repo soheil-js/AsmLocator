@@ -127,15 +127,22 @@ jobs:
             dist/*.snupkg
           if-no-files-found: error
 
-  release:
-    name: Publish to NuGet and GitHub Release
+  # One job per package. NuGet Trusted Publishing issues a single-use temporary API key per
+  # OIDC token, so every package needs its own job (and therefore its own login and key).
+  publish:
+    name: Publish ${{ matrix.package }} to NuGet
     needs: build
     runs-on: ubuntu-24.04
     environment: release
 
     permissions:
-      contents: write   # create the GitHub Release
+      contents: read
       id-token: write   # required for NuGet Trusted Publishing (OIDC)
+
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [AsmLocator, DnLocator]
 
     steps:
       - name: Setup .NET
@@ -149,7 +156,7 @@ jobs:
           name: asmlocator-packages
           path: artifacts
 
-      # The temporary API key is valid for 1 hour, so log in right before pushing.
+      # The temporary API key is short-lived and single-use, so log in right before pushing.
       - name: NuGet login (OIDC -> temporary API key)
         id: login
         uses: NuGet/login@v1
@@ -159,35 +166,41 @@ jobs:
       - name: Publish to NuGet
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-          ASM_VERSION: ${{ needs.build.outputs.asm_version }}
-          DN_VERSION: ${{ needs.build.outputs.dn_version }}
+          PACKAGE: ${{ matrix.package }}
+          VERSION: ${{ matrix.package == 'AsmLocator' && needs.build.outputs.asm_version || needs.build.outputs.dn_version }}
         run: |
-          # "<package id>:<version>" pairs; each package has its own version.
-          for entry in "AsmLocator:${ASM_VERSION}" "DnLocator:${DN_VERSION}"; do
-            id="${entry%%:*}"
-            version="${entry#*:}"
-            package="artifacts/${id}.${version}.nupkg"
-            symbols="artifacts/${id}.${version}.snupkg"
+          package="artifacts/${PACKAGE}.${VERSION}.nupkg"
+          symbols="artifacts/${PACKAGE}.${VERSION}.snupkg"
 
-            for file in "$package" "$symbols"; do
-              if [ ! -f "$file" ]; then
-                echo "Package not found: $file"
-                ls -la artifacts
-                exit 1
-              fi
-            done
-
-            # The main package must be pushed before its symbols package.
-            dotnet nuget push "$package" \
-              --api-key "$NUGET_API_KEY" \
-              --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate
-
-            dotnet nuget push "$symbols" \
-              --api-key "$NUGET_API_KEY" \
-              --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate
+          for file in "$package" "$symbols"; do
+            if [ ! -f "$file" ]; then
+              echo "Package not found: $file"
+              ls -la artifacts
+              exit 1
+            fi
           done
+
+          # Pushing the .nupkg also pushes the .snupkg next to it, so only one push is needed.
+          # --skip-duplicate makes re-running the workflow safe.
+          dotnet nuget push "$package" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+  release:
+    name: GitHub Release
+    needs: [build, publish]
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: write   # create the GitHub Release
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: asmlocator-packages
+          path: artifacts
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
