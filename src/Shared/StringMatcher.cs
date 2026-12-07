@@ -1,6 +1,10 @@
 using System.Text.RegularExpressions;
 
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>
 /// Represents a reusable string-matching strategy. Implicit conversion from <see cref="string"/> uses exact matching

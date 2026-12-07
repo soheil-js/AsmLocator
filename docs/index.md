@@ -2,7 +2,7 @@
 
 AsmLocator is a .NET library for **finding, inspecting and editing** parts of compiled .NET assemblies — types, fields, properties, events, methods, parameters, local variables and individual CIL instructions — by *describing what you are looking for* instead of writing nested loops.
 
-It is built on top of [AsmResolver](https://github.com/Washi1337/AsmResolver), so everything AsmLocator returns is a normal AsmResolver object that you can keep working with.
+It is built on top of [AsmResolver](https://github.com/Washi1337/AsmResolver), so everything AsmLocator returns is a normal AsmResolver object that you can keep working with. If you use [dnlib](https://github.com/0xd4d/dnlib) instead, the same library is available as **DnLocator** — see [Using dnlib](articles/dnlib.md).
 
 ```csharp
 using AsmLocator;

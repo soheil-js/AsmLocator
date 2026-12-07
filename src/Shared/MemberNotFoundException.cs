@@ -1,4 +1,8 @@
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>
 /// Thrown when a <c>Get*</c> or <c>Edit*</c> lookup finds no match, finds more than one match,

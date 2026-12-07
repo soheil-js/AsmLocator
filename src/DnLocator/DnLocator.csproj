@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Framework -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DnLocator</RootNamespace>
+    <DefineConstants>$(DefineConstants);DNLOCATOR</DefineConstants>
+
+    <!-- Documentation -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- NuGet Package -->
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <PackageId>DnLocator</PackageId>
+    <Authors>Soheil Jashnsaz</Authors>
+    <Description>A specification-based API for locating and editing .NET assembly metadata and CIL instructions using dnlib. The dnlib flavour of AsmLocator.</Description>
+    <Copyright>Copyright (c) 2026 Soheil Jashnsaz.</Copyright>
+    <PackageProjectUrl>https://soheil-js.github.io/AsmLocator</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/soheil-js/AsmLocator</RepositoryUrl>
+    <RepositoryType>Git</RepositoryType>
+    <PackageTags>dotnet;assembly;cil;il;metadata;dnlib;reverse-engineering</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Version>1.0.0</Version>
+
+    <!-- Symbols -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Library-neutral sources shared with AsmLocator. Backend specifics live in Backend.cs. -->
+    <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="dnlib" Version="4.5.0" />
+  </ItemGroup>
+</Project>

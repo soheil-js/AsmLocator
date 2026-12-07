@@ -1,8 +1,8 @@
-using AsmResolver.DotNet;
-using AsmResolver.DotNet.Code.Cil;
-using AsmResolver.DotNet.Collections;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>
 /// Lookup naming conventions:
@@ -23,10 +23,10 @@ public sealed class AssemblyLocator
 {
     private IReadOnlyList<TypeDefinition>? _types;
 
-    /// <summary>The underlying AsmResolver module being searched or edited.</summary>
+    /// <summary>The underlying module being searched or edited.</summary>
     public ModuleDefinition Module { get; }
 
-    /// <summary>Creates a locator around an existing AsmResolver module.</summary>
+    /// <summary>Creates a locator around an existing module.</summary>
     /// <param name="module">The module to inspect and edit.</param>
     /// <exception cref="ArgumentNullException"><paramref name="module"/> is null.</exception>
     public AssemblyLocator(ModuleDefinition module) =>
@@ -35,17 +35,17 @@ public sealed class AssemblyLocator
     /// <summary>Loads a .NET module from the specified file and creates a locator for it.</summary>
     /// <param name="path">The path of the input assembly or module file.</param>
     /// <returns>A locator that wraps the loaded module.</returns>
-    public static AssemblyLocator FromFile(string path) => new(ModuleDefinition.FromFile(path));
+    public static AssemblyLocator FromFile(string path) => new(Compat.LoadFile(path));
 
     /// <summary>Loads a .NET module from a byte array and creates a locator for it.</summary>
     /// <param name="data">The byte array containing the assembly image.</param>
     /// <returns>A locator that wraps the loaded module.</returns>
-    public static AssemblyLocator FromBytes(byte[] data) => new(ModuleDefinition.FromBytes(data));
+    public static AssemblyLocator FromBytes(byte[] data) => new(Compat.LoadBytes(data));
 
     /// <summary>Invalidates the cached type list after types are added to or removed from the underlying module.</summary>
     public void Refresh() => _types = null;
 
-    private IReadOnlyList<TypeDefinition> AllTypes => _types ??= Module.GetAllTypes().ToList();
+    private IReadOnlyList<TypeDefinition> AllTypes => _types ??= Compat.GetAllTypes(Module).ToList();
 
     // ================= Type =================
 
@@ -264,7 +264,7 @@ public sealed class AssemblyLocator
     /// <param name="method">The method specification used to select candidate methods.</param>
     /// <returns>The first match, or <see langword="null"/> when nothing matches.</returns>
     public CilMethodBody? FindBody(TypeSpec type, MethodSpec method) =>
-        FindMethod(type, method)?.CilMethodBody;
+        FindMethod(type, method) is { } found ? Compat.GetBody(found) : null;
 
     /// <summary>Returns the CIL body of the uniquely matched method or accessor; throws if it is unavailable.</summary>
     /// <exception cref="MemberNotFoundException">The method, accessor, or CIL body is missing, or the method match is ambiguous.</exception>
@@ -324,7 +324,7 @@ public sealed class AssemblyLocator
     /// <returns>A lazily evaluated sequence of the matching items; empty when nothing matches.</returns>
     public IEnumerable<CilLocalVariable> FindLocals(TypeSpec type, MethodSpec method, LocalSpec local) =>
         FindMethods(type, method)
-            .Select(m => m.CilMethodBody)
+            .Select(Compat.GetBody)
             .OfType<CilMethodBody>()
             .SelectMany(b => b.FindLocals(local));
 
@@ -402,7 +402,7 @@ public sealed class AssemblyLocator
         finally
         {
             // Keep offsets consistent even if a callback throws after partially mutating the body.
-            body.Instructions.CalculateOffsets();
+            Compat.CalculateOffsets(body);
         }
     }
 
@@ -414,7 +414,7 @@ public sealed class AssemblyLocator
     /// in use by the loaded module, which can make overwriting it fail.
     /// </remarks>
     /// <param name="path">The output file path.</param>
-    public void Save(string path) => Module.Write(path);
+    public void Save(string path) => Compat.Write(Module, path);
 
     // ================= helpers =================
 
@@ -427,12 +427,12 @@ public sealed class AssemblyLocator
         }
         finally
         {
-            body.Instructions.CalculateOffsets();
+            Compat.CalculateOffsets(body);
         }
     }
 
     private static CilMethodBody BodyOf(MethodDefinition method, string what) =>
-        method.CilMethodBody
+        Compat.GetBody(method)
         ?? throw new MemberNotFoundException($"{what} has no CIL body (abstract / extern / native?).");
 
     private static T One<T>(IEnumerable<T> source, string what)

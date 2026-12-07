@@ -1,4 +1,4 @@
-using AsmLocator;
+using DnLocator;
 
 // Usage: AsmLocator.Example [path-to-assembly]
 // Without an argument the example inspects AsmLocator's own assembly.

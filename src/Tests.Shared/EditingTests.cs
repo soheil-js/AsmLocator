@@ -1,6 +1,3 @@
-using AsmResolver.DotNet.Code.Cil;
-using AsmResolver.PE.DotNet.Cil;
-
 namespace AsmLocator.Tests;
 
 public sealed class EditingTests
@@ -75,11 +72,11 @@ public sealed class EditingTests
         var locator = Load();
 
         locator.EditBody(Fixture, MethodSpec.ByName("GetLength"), body =>
-            body.Instructions.Insert(0, new CilInstruction(CilOpCodes.Nop)));
+            TestBackend.InsertNop(body));
 
         var body = locator.GetBody(Fixture, MethodSpec.ByName("GetLength"));
-        Assert.Equal(0, body.Instructions[0].Offset);
-        Assert.Equal(1, body.Instructions[1].Offset);
+        Assert.Equal(0, TestBackend.OffsetOf(body, 0));
+        Assert.Equal(1, TestBackend.OffsetOf(body, 1));
     }
 
     [Fact]
@@ -90,11 +87,11 @@ public sealed class EditingTests
         Assert.Throws<InvalidOperationException>(() =>
             locator.EditBody(Fixture, MethodSpec.ByName("GetLength"), body =>
             {
-                body.Instructions.Insert(0, new CilInstruction(CilOpCodes.Nop));
+                TestBackend.InsertNop(body);
                 throw new InvalidOperationException("boom");
             }));
 
         var body = locator.GetBody(Fixture, MethodSpec.ByName("GetLength"));
-        Assert.Equal(1, body.Instructions[1].Offset);
+        Assert.Equal(1, TestBackend.OffsetOf(body, 1));
     }
 }

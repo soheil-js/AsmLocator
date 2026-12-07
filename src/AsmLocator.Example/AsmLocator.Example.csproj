@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AsmLocator\AsmLocator.csproj" />
+    <ProjectReference Include="..\DnLocator\DnLocator.csproj" />
   </ItemGroup>
 
 </Project>

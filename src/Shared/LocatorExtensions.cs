@@ -1,12 +1,11 @@
-using AsmResolver.DotNet;
-using AsmResolver.DotNet.Code.Cil;
-using AsmResolver.DotNet.Collections;
-using AsmResolver.PE.DotNet.Cil;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>
-/// Provides lookup operations directly on AsmResolver objects without creating an <see cref="AssemblyLocator"/>.
+/// Provides lookup operations directly on objects without creating an <see cref="AssemblyLocator"/>.
 /// For example: <c>typeDef.FindMethod(MethodSpec.ByName("Execute"))</c>.
 /// </summary>
 public static class LocatorExtensions
@@ -14,7 +13,7 @@ public static class LocatorExtensions
     // ---------- TypeDefinition ----------
 
     /// <summary>Enumerates methods declared directly on this type that satisfy the supplied method specification.</summary>
-    /// <param name="type">The AsmResolver type definition on which the extension method operates.</param>
+    /// <param name="type">The type definition on which the extension method operates.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>A lazily evaluated sequence of the matching items; empty when nothing matches.</returns>
     public static IEnumerable<MethodDefinition> FindMethods(this TypeDefinition type, MethodSpec spec)
@@ -25,14 +24,14 @@ public static class LocatorExtensions
     }
 
     /// <summary>Returns the first method declared on this type that satisfies the specification, or null.</summary>
-    /// <param name="type">The AsmResolver type definition on which the extension method operates.</param>
+    /// <param name="type">The type definition on which the extension method operates.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>The first match, or <see langword="null"/> when nothing matches.</returns>
     public static MethodDefinition? FindMethod(this TypeDefinition type, MethodSpec spec) =>
         type.FindMethods(spec).FirstOrDefault();
 
     /// <summary>Enumerates fields declared directly on this type that satisfy the supplied field specification.</summary>
-    /// <param name="type">The AsmResolver type definition on which the extension method operates.</param>
+    /// <param name="type">The type definition on which the extension method operates.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>A lazily evaluated sequence of the matching items; empty when nothing matches.</returns>
     public static IEnumerable<FieldDefinition> FindFields(this TypeDefinition type, FieldSpec spec)
@@ -43,14 +42,14 @@ public static class LocatorExtensions
     }
 
     /// <summary>Returns the first field declared on this type that satisfies the specification, or null.</summary>
-    /// <param name="type">The AsmResolver type definition on which the extension method operates.</param>
+    /// <param name="type">The type definition on which the extension method operates.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>The first match, or <see langword="null"/> when nothing matches.</returns>
     public static FieldDefinition? FindField(this TypeDefinition type, FieldSpec spec) =>
         type.FindFields(spec).FirstOrDefault();
 
     /// <summary>Enumerates properties declared directly on this type that satisfy the supplied property specification.</summary>
-    /// <param name="type">The AsmResolver type definition on which the extension method operates.</param>
+    /// <param name="type">The type definition on which the extension method operates.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>A lazily evaluated sequence of the matching items; empty when nothing matches.</returns>
     public static IEnumerable<PropertyDefinition> FindProperties(this TypeDefinition type, PropertySpec spec)
@@ -61,14 +60,14 @@ public static class LocatorExtensions
     }
 
     /// <summary>Returns the first property declared on this type that satisfies the specification, or null.</summary>
-    /// <param name="type">The AsmResolver type definition on which the extension method operates.</param>
+    /// <param name="type">The type definition on which the extension method operates.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>The first match, or <see langword="null"/> when nothing matches.</returns>
     public static PropertyDefinition? FindProperty(this TypeDefinition type, PropertySpec spec) =>
         type.FindProperties(spec).FirstOrDefault();
 
     /// <summary>Enumerates events declared directly on this type that satisfy the supplied event specification.</summary>
-    /// <param name="type">The AsmResolver type definition on which the extension method operates.</param>
+    /// <param name="type">The type definition on which the extension method operates.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>A lazily evaluated sequence of the matching items; empty when nothing matches.</returns>
     public static IEnumerable<EventDefinition> FindEvents(this TypeDefinition type, EventSpec spec)
@@ -79,7 +78,7 @@ public static class LocatorExtensions
     }
 
     /// <summary>Returns the first event declared on this type that satisfies the specification, or null.</summary>
-    /// <param name="type">The AsmResolver type definition on which the extension method operates.</param>
+    /// <param name="type">The type definition on which the extension method operates.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>The first match, or <see langword="null"/> when nothing matches.</returns>
     public static EventDefinition? FindEvent(this TypeDefinition type, EventSpec spec) =>
@@ -139,7 +138,7 @@ public static class LocatorExtensions
         {
             EventAccessor.Add => ev.AddMethod,
             EventAccessor.Remove => ev.RemoveMethod,
-            EventAccessor.Fire => ev.FireMethod,
+            EventAccessor.Fire => Compat.FireMethod(ev),
             _ => throw new ArgumentOutOfRangeException(nameof(accessor), accessor, "Unknown event accessor.")
         };
     }
@@ -147,18 +146,18 @@ public static class LocatorExtensions
     // ---------- MethodDefinition ----------
 
     /// <summary>Enumerates parameters of this method that satisfy the supplied parameter specification.</summary>
-    /// <param name="method">The AsmResolver method definition whose parameters are searched.</param>
+    /// <param name="method">The method definition whose parameters are searched.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>A lazily evaluated sequence of the matching items; empty when nothing matches.</returns>
     public static IEnumerable<Parameter> FindParameters(this MethodDefinition method, ParameterSpec spec)
     {
         ArgumentNullException.ThrowIfNull(method);
         ArgumentNullException.ThrowIfNull(spec);
-        return method.Parameters.Where(spec.Matches);
+        return Compat.Parameters(method).Where(spec.Matches);
     }
 
     /// <summary>Returns the first matching parameter, or null when no parameter matches.</summary>
-    /// <param name="method">The AsmResolver method definition whose parameters are searched.</param>
+    /// <param name="method">The method definition whose parameters are searched.</param>
     /// <param name="spec">The specification that candidate objects must satisfy.</param>
     /// <returns>The first match, or <see langword="null"/> when nothing matches.</returns>
     public static Parameter? FindParameter(this MethodDefinition method, ParameterSpec spec) =>
@@ -174,7 +173,7 @@ public static class LocatorExtensions
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(spec);
-        return body.LocalVariables.Where(spec.Matches);
+        return Compat.Locals(body).Where(spec.Matches);
     }
 
     /// <summary>Enumerates matching instructions in this method body and includes each instruction's current index.</summary>

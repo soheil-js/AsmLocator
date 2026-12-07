@@ -11,6 +11,7 @@ AsmLocator is a .NET library built on top of [AsmResolver](https://github.com/Wa
 - [Using AsmLocator](#using-asmlocator)
 - [Side-by-side comparison](#side-by-side-comparison)
 - [Features](#features)
+- [Using dnlib instead: DnLocator](#using-dnlib-instead-dnlocator)
 - [Installation](#installation)
 - [Quick reference](#quick-reference)
 - [Documentation](#documentation)
@@ -217,18 +218,48 @@ locator.Save("MyApp.patched.dll");
 - Edit metadata and method bodies through callbacks.
 - Search nested types directly or recursively.
 - Save the modified module through AsmResolver.
+- Prefer [dnlib](https://github.com/0xd4d/dnlib)? The same API is available as **DnLocator** (see below).
+
+## Using dnlib instead: DnLocator
+
+AsmLocator is built on AsmResolver. If your project uses [dnlib](https://github.com/0xd4d/dnlib), use **DnLocator**: it is compiled from the *same source code* (this repository's `src/Shared` folder), so it has the same specifications, the same `Find` / `Get` / `Edit` semantics and the same tests. Only the namespace and the returned native types differ.
+
+| | AsmLocator | DnLocator |
+|---|---|---|
+| NuGet package | `AsmLocator` | `DnLocator` |
+| Namespace | `AsmLocator` | `DnLocator` |
+| Built on | AsmResolver | dnlib |
+| Types returned | `TypeDefinition`, `MethodDefinition`, `CilInstruction`, ... | `TypeDef`, `MethodDef`, `Instruction`, ... |
+
+```csharp
+using DnLocator;                      // instead of: using AsmLocator;
+
+var locator = AssemblyLocator.FromFile("MyApp.dll");
+
+locator.EditInstructions(
+    "MyApp.Licensing.LicenseValidator",
+    MethodSpec.Of("Validate", "System.String"),
+    InstructionSpec.LdStr("PRO-"),
+    (body, match) => match.Instruction.Operand = "ENT-");
+
+locator.Save("MyApp.patched.dll");
+```
+
+Differences between the two libraries that would change results (the implicit `this` parameter, the nested-type separator, branch operands) are normalized, so a specification gives the same answer with either backend. See the [dnlib guide](https://soheil-js.github.io/AsmLocator/articles/dnlib.html) for what is and is not normalized.
 
 ## Installation
 
 Requirements:
 
 - .NET 10 SDK
-- AsmResolver.DotNet 6.1.0 (restored automatically)
+- AsmResolver.DotNet 6.1.0 (restored automatically) for AsmLocator, or dnlib 4.5.0 (restored automatically) for DnLocator
 
-Install from [NuGet](https://www.nuget.org/packages/AsmLocator):
+Install from NuGet — [AsmLocator](https://www.nuget.org/packages/AsmLocator) (AsmResolver) or [DnLocator](https://www.nuget.org/packages/DnLocator) (dnlib):
 
 ```bash
 dotnet add package AsmLocator
+# or
+dotnet add package DnLocator
 ```
 
 ## Quick reference
@@ -315,6 +346,7 @@ var all    = typeDefinition.FindNestedTypes(TypeSpec.ByName("*"), recursive: tru
 ## Credits
 
 - [AsmResolver](https://github.com/Washi1337/AsmResolver) — a library for creating, reading and editing PE files and .NET modules.
+- [dnlib](https://github.com/0xd4d/dnlib) — the .NET assembly reader/writer that DnLocator is built on.
 
 ## License
 

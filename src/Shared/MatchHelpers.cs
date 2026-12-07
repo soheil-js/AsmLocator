@@ -1,6 +1,8 @@
-using AsmResolver.DotNet;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 internal static class MatchHelpers
 {
@@ -30,7 +32,7 @@ internal static class MatchHelpers
     /// <param name="matcher">The string matcher to apply.</param>
     /// <returns><see langword="true"/> if every configured constraint is satisfied; otherwise <see langword="false"/>.</returns>
     public static bool HasAttribute(this IHasCustomAttribute owner, StringMatcher matcher) =>
-        owner.CustomAttributes.Any(a => matcher.IsMatch(a.Constructor?.DeclaringType?.FullName));
+        Compat.AttributeTypeNames(owner).Any(matcher.IsMatch);
 
     /// <summary>Creates a readable diagnostic representation of a specification and its configured constraints.</summary>
     /// <param name="kind">The name of the specification kind.</param>

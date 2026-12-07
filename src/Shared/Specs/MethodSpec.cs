@@ -1,6 +1,8 @@
-using AsmResolver.DotNet;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>Describes constraints used to match a method definition, including its signature and optional body contents.</summary>
 public sealed record MethodSpec
@@ -101,11 +103,16 @@ public sealed record MethodSpec
     public static implicit operator MethodSpec(string name) => ByName(name);
 
     /// <summary>Returns whether the supplied candidate satisfies all constraints configured in this specification.</summary>
-    /// <param name="method">The candidate AsmResolver method definition.</param>
+    /// <param name="method">The candidate method definition.</param>
     /// <returns><see langword="true"/> if every configured constraint is satisfied; otherwise <see langword="false"/>.</returns>
     public bool Matches(MethodDefinition method)
     {
         if (!Name.Test(method.Name)) return false;
+
+        // Parameters are only materialized when a constraint needs them.
+        var actual = ParameterCount is not null || Parameters is not null
+            ? Compat.Parameters(method)
+            : null;
 
         if (IsStatic.Fails(method.IsStatic)) return false;
         if (IsPublic.Fails(method.IsPublic)) return false;
@@ -115,16 +122,16 @@ public sealed record MethodSpec
         if (IsConstructor.Fails(method.IsConstructor)) return false;
         if (IsSpecialName.Fails(method.IsSpecialName)) return false;
         if (GenericParameterCount.Fails(method.GenericParameters.Count)) return false;
-        if (ParameterCount.Fails(method.Parameters.Count)) return false;
+        if (ParameterCount is { } expectedCount && expectedCount != actual!.Count) return false;
 
-        if (ReturnType is not null && !ReturnType.IsMatch(method.Signature?.ReturnType.FullName))
+        if (ReturnType is not null && !ReturnType.IsMatch(Compat.ReturnTypeName(method)))
             return false;
 
         if (Parameters is not null)
         {
-            if (method.Parameters.Count != Parameters.Count) return false;
+            if (actual!.Count != Parameters.Count) return false;
             for (int i = 0; i < Parameters.Count; i++)
-                if (!Parameters[i].Matches(method.Parameters[i])) return false;
+                if (!Parameters[i].Matches(actual[i])) return false;
         }
 
         if (Attribute is not null && !method.HasAttribute(Attribute)) return false;
@@ -133,14 +140,14 @@ public sealed record MethodSpec
         // and the body is only read when a constraint actually needs it.
         if (HasBody is not null || Locals is not null || BodyContains is not null)
         {
-            var body = method.CilMethodBody;
+            var body = Compat.GetBody(method);
             if (HasBody.Fails(body is not null)) return false;
 
             if (Locals is not null || BodyContains is not null)
             {
                 if (body is null) return false;
 
-                if (Locals is not null && !Locals.All(l => body.LocalVariables.Any(l.Matches)))
+                if (Locals is not null && !Locals.All(l => Compat.Locals(body).Any(l.Matches)))
                     return false;
 
                 if (BodyContains is not null && !BodyContains.All(s => body.Instructions.Any(s.Matches)))

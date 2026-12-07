@@ -1,6 +1,8 @@
-using AsmResolver.DotNet;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>Describes constraints used to match an event definition.</summary>
 public sealed record EventSpec
@@ -33,12 +35,12 @@ public sealed record EventSpec
     public static implicit operator EventSpec(string name) => ByName(name);
 
     /// <summary>Returns whether the supplied candidate satisfies all constraints configured in this specification.</summary>
-    /// <param name="ev">The candidate AsmResolver event definition.</param>
+    /// <param name="ev">The candidate event definition.</param>
     /// <returns><see langword="true"/> if every configured constraint is satisfied; otherwise <see langword="false"/>.</returns>
     public bool Matches(EventDefinition ev)
     {
         if (!Name.Test(ev.Name)) return false;
-        if (!EventType.Test(ev.EventType?.FullName)) return false;
+        if (!EventType.Test(Compat.EventTypeName(ev))) return false;
         if (Attribute is not null && !ev.HasAttribute(Attribute)) return false;
 
         return Where?.Invoke(ev) ?? true;

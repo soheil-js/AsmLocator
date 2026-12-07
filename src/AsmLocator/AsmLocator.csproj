@@ -21,7 +21,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-	<Version>1.0.0</Version>
+	<Version>1.1.0</Version>
 
     <!-- Symbols -->
     <IncludeSymbols>true</IncludeSymbols>
@@ -29,6 +29,10 @@
   </PropertyGroup>
   <ItemGroup>
 	<None Include="..\..\README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Library-neutral sources shared with DnLocator. Backend specifics live in Backend.cs. -->
+    <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AsmResolver.DotNet" Version="6.1.0" />

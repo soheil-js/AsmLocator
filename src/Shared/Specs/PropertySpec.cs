@@ -1,6 +1,8 @@
-using AsmResolver.DotNet;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>Describes constraints used to match a property definition.</summary>
 public sealed record PropertySpec
@@ -40,12 +42,12 @@ public sealed record PropertySpec
     public static implicit operator PropertySpec(string name) => ByName(name);
 
     /// <summary>Returns whether the supplied candidate satisfies all constraints configured in this specification.</summary>
-    /// <param name="property">The candidate AsmResolver property definition.</param>
+    /// <param name="property">The candidate property definition.</param>
     /// <returns><see langword="true"/> if every configured constraint is satisfied; otherwise <see langword="false"/>.</returns>
     public bool Matches(PropertyDefinition property)
     {
         if (!Name.Test(property.Name)) return false;
-        if (!PropertyType.Test(property.Signature?.ReturnType.FullName)) return false;
+        if (!PropertyType.Test(Compat.PropertyTypeName(property))) return false;
 
         if (HasGetter.Fails(property.GetMethod is not null)) return false;
         if (HasSetter.Fails(property.SetMethod is not null)) return false;

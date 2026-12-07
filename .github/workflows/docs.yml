@@ -53,6 +53,9 @@ jobs:
       - name: Build Core
         run: dotnet build src/AsmLocator/AsmLocator.csproj --configuration Release --framework net10.0
 
+      - name: Build DnLocator
+        run: dotnet build src/DnLocator/DnLocator.csproj --configuration Release --framework net10.0
+
       - name: Generate API Metadata
         run: dotnet docfx metadata docs/docfx.json
 

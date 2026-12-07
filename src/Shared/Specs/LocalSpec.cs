@@ -1,6 +1,8 @@
-using AsmResolver.DotNet.Code.Cil;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>Describes constraints used to match a CIL local variable.</summary>
 public sealed record LocalSpec
@@ -34,7 +36,7 @@ public sealed record LocalSpec
     public bool Matches(CilLocalVariable local)
     {
         if (Index.Fails(local.Index)) return false;
-        if (!VariableType.Test(local.VariableType.FullName)) return false;
+        if (!VariableType.Test(Compat.LocalTypeName(local))) return false;
 
         return Where?.Invoke(local) ?? true;
     }

@@ -1,6 +1,8 @@
-using AsmResolver.DotNet;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>Describes constraints used to match a field definition.</summary>
 public sealed record FieldSpec
@@ -43,12 +45,12 @@ public sealed record FieldSpec
     public static implicit operator FieldSpec(string name) => ByName(name);
 
     /// <summary>Returns whether the supplied candidate satisfies all constraints configured in this specification.</summary>
-    /// <param name="field">The candidate AsmResolver field definition.</param>
+    /// <param name="field">The candidate field definition.</param>
     /// <returns><see langword="true"/> if every configured constraint is satisfied; otherwise <see langword="false"/>.</returns>
     public bool Matches(FieldDefinition field)
     {
         if (!Name.Test(field.Name)) return false;
-        if (!FieldType.Test(field.Signature?.FieldType.FullName)) return false;
+        if (!FieldType.Test(Compat.FieldTypeName(field))) return false;
 
         if (IsStatic.Fails(field.IsStatic)) return false;
         if (IsPublic.Fails(field.IsPublic)) return false;

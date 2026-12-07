@@ -1,5 +1,3 @@
-using AsmResolver.PE.DotNet.Cil;
-
 namespace AsmLocator.Tests;
 
 public sealed class LookupSemanticsTests
@@ -44,7 +42,7 @@ public sealed class LookupSemanticsTests
 
         var method = locator.GetMethod(Fixture, MethodSpec.Of("Overloaded", "System.String"));
 
-        Assert.Equal("System.String", method.Signature!.ReturnType.FullName);
+        Assert.Equal("System.String", TestBackend.ReturnTypeName(method));
     }
 
     [Fact]
@@ -83,7 +81,7 @@ public sealed class LookupSemanticsTests
         var sequences = locator.FindPattern(
             Fixture,
             MethodSpec.ByName("GetLength"),
-            InstructionSpec.Op(CilOpCodes.Ldarg_0),
+            InstructionSpec.Op(TestBackend.Ldarg0),
             InstructionSpec.Call("*get_Length*"));
 
         var sequence = Assert.Single(sequences);

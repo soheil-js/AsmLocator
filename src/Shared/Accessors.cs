@@ -1,6 +1,8 @@
-using AsmResolver.PE.DotNet.Cil;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>Identifies the property accessor method to retrieve.</summary>
 public enum PropertyAccessor

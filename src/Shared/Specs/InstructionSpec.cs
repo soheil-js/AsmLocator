@@ -1,10 +1,8 @@
-using AsmResolver.DotNet;
-using AsmResolver.DotNet.Code.Cil;
-using AsmResolver.DotNet.Collections;
-using AsmResolver.PE.DotNet.Cil;
-using System.Globalization;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>
 /// Describes constraints for a CIL instruction. An empty specification matches every instruction
@@ -84,8 +82,8 @@ public sealed record InstructionSpec
     public bool Matches(CilInstruction instruction)
     {
         if (Code is { } code && instruction.OpCode.Code != code) return false;
-        if (!Mnemonic.Test(instruction.OpCode.Mnemonic)) return false;
-        if (Offset.Fails(instruction.Offset)) return false;
+        if (!Mnemonic.Test(Compat.Mnemonic(instruction))) return false;
+        if (Offset.Fails(Compat.Offset(instruction))) return false;
         if (Operand is not null && !Operand.IsMatch(DescribeOperand(instruction))) return false;
 
         return Where?.Invoke(instruction) ?? true;
@@ -98,22 +96,8 @@ public sealed record InstructionSpec
     /// </summary>
     /// <param name="instruction">The candidate CIL instruction.</param>
     /// <returns>The textual operand representation, or <see langword="null"/> when the instruction has no operand.</returns>
-    public static string? DescribeOperand(CilInstruction instruction)
-    {
-        var operand = instruction.Operand;
-
-        if (operand is null) return null;
-        if (operand is string s) return s;
-        if (operand is IMemberDescriptor member) return member.FullName;
-        if (operand is ITypeDescriptor type) return type.FullName;
-        if (operand is CilLocalVariable local) return $"V_{local.Index}";
-        if (operand is Parameter p) return p.Name;
-        if (operand is ICilLabel label) return $"IL_{label.Offset:X4}";
-        if (operand is IEnumerable<ICilLabel> labels)
-            return string.Join(",", labels.Select(l => $"IL_{l.Offset:X4}"));
-
-        return Convert.ToString(operand, CultureInfo.InvariantCulture);
-    }
+    public static string? DescribeOperand(CilInstruction instruction) =>
+        Compat.DescribeOperand(instruction);
 
     /// <summary>Returns a readable representation of this object.</summary>
     /// <returns>A readable description.</returns>

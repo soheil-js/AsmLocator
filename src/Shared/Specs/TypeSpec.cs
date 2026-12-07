@@ -1,6 +1,8 @@
-using AsmResolver.DotNet;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>Describes constraints used to match a type definition.</summary>
 public sealed record TypeSpec
@@ -73,11 +75,11 @@ public sealed record TypeSpec
     public static implicit operator TypeSpec(string fullName) => ByFullName(fullName);
 
     /// <summary>Returns whether the supplied candidate satisfies all constraints configured in this specification.</summary>
-    /// <param name="type">The candidate AsmResolver type definition.</param>
+    /// <param name="type">The candidate type definition.</param>
     /// <returns><see langword="true"/> if every configured constraint is satisfied; otherwise <see langword="false"/>.</returns>
     public bool Matches(TypeDefinition type)
     {
-        if (!FullName.Test(type.FullName)) return false;
+        if (!FullName.Test(Compat.FullName(type))) return false;
         if (!Namespace.Test(type.Namespace)) return false;
         if (!Name.Test(type.Name)) return false;
 
@@ -93,11 +95,13 @@ public sealed record TypeSpec
             (type.DeclaringType is null || !DeclaringType.Matches(type.DeclaringType)))
             return false;
 
-        if (BaseType is not null && !BaseType.IsMatch(type.BaseType?.FullName)) return false;
+        if (BaseType is not null && !BaseType.IsMatch(Compat.BaseTypeName(type))) return false;
 
-        if (Interfaces is not null &&
-            !Interfaces.All(m => type.Interfaces.Any(impl => m.IsMatch(impl.Interface?.FullName))))
-            return false;
+        if (Interfaces is not null)
+        {
+            var implemented = Compat.InterfaceNames(type).ToList();
+            if (!Interfaces.All(m => implemented.Any(m.IsMatch))) return false;
+        }
 
         if (Attribute is not null && !type.HasAttribute(Attribute)) return false;
 

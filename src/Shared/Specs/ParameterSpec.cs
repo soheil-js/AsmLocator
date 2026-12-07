@@ -1,7 +1,8 @@
-using AsmResolver.DotNet;
-using AsmResolver.DotNet.Collections;
-
+#if DNLOCATOR
+namespace DnLocator;
+#else
 namespace AsmLocator;
+#endif
 
 /// <summary>Describes constraints used to match a method parameter.</summary>
 public sealed record ParameterSpec
@@ -54,11 +55,10 @@ public sealed record ParameterSpec
     {
         string? name = parameter.Name;
         if (!Name.Test(name)) return false;
-        if (!ParameterType.Test(parameter.ParameterType.FullName)) return false;
-        if (Index.Fails(parameter.Index)) return false;
+        if (!ParameterType.Test(Compat.ParameterTypeName(parameter))) return false;
+        if (Index.Fails(Compat.ParameterIndex(parameter))) return false;
 
-        if (Attribute is not null &&
-            (parameter.Definition is null || !parameter.Definition.HasAttribute(Attribute)))
+        if (Attribute is not null && !Compat.ParameterHasAttribute(parameter, Attribute))
             return false;
 
         return Where?.Invoke(parameter) ?? true;

@@ -11,9 +11,9 @@ public sealed class AssemblyLocatorTests
         var assemblyPath = typeof(AssemblyLocator).Assembly.Location;
         var locator = AssemblyLocator.FromFile(assemblyPath);
 
-        var type = locator.GetType(TypeSpec.ByFullName("AsmLocator.AssemblyLocator"));
+        var type = locator.GetType(TypeSpec.ByFullName(TestBackend.Root + ".AssemblyLocator"));
         var refresh = locator.GetMethod(
-            TypeSpec.ByFullName("AsmLocator.AssemblyLocator"),
+            TypeSpec.ByFullName(TestBackend.Root + ".AssemblyLocator"),
             MethodSpec.ByName("Refresh") with { IsPublic = true });
 
         Assert.NotNull(type);
@@ -53,6 +53,16 @@ public sealed class CilFixture
     public static string Overloaded(string value) => value;
 
     public static int Counter { get; set; }
+
+    public string Combine(string a, int b) => a + b;
+
+    public static bool IsPositive(int value)
+    {
+        if (value > 0)
+            return true;
+
+        return false;
+    }
 
     public sealed class Nested
     {

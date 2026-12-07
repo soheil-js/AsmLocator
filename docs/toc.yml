@@ -24,6 +24,8 @@
       href: articles/cil-search.md
     - name: Editing assemblies
       href: articles/editing.md
+    - name: Using dnlib (DnLocator)
+      href: articles/dnlib.md
 - name: Advanced
   items:
     - name: Cookbook
