@@ -1,6 +1,3 @@
-using AsmLocator;
-using Xunit;
-
 namespace AsmLocator.Tests;
 
 public sealed class AssemblyLocatorTests
