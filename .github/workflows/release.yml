@@ -19,7 +19,8 @@ jobs:
     runs-on: windows-latest
 
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      asm_version: ${{ steps.version.outputs.asm_version }}
+      dn_version: ${{ steps.version.outputs.dn_version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
 
     steps:
@@ -43,44 +44,34 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      # The tag (e.g. v1.2.0) must match <Version> in AsmLocator.csproj and DnLocator.csproj,
-      # otherwise the published packages would not match the release tag.
-      - name: Read package version
+      # The tag (for example v2.0.0) is the version of the repository release.
+      # AsmLocator and DnLocator have their own versions, read from their .csproj files,
+      # so the tag does NOT have to match either of them.
+      - name: Read package versions
         id: version
         shell: bash
-        env:
-          TAG: ${{ github.ref_name }}
         run: |
-          version=$(dotnet msbuild src/AsmLocator/AsmLocator.csproj -getProperty:Version | tr -d '\r')
-
-          if [ -z "$version" ]; then
-            echo "Version not found in src/AsmLocator/AsmLocator.csproj"
-            exit 1
-          fi
-
-          # AsmLocator and DnLocator are built from the same source and released together.
+          asm_version=$(dotnet msbuild src/AsmLocator/AsmLocator.csproj -getProperty:Version | tr -d '\r')
           dn_version=$(dotnet msbuild src/DnLocator/DnLocator.csproj -getProperty:Version | tr -d '\r')
 
-          if [ "$dn_version" != "$version" ]; then
-            echo "DnLocator version '$dn_version' does not match AsmLocator version '$version'."
-            echo "Both packages must use the same <Version>."
-            exit 1
-          fi
-
-          if [ "$TAG" != "v$version" ]; then
-            echo "Tag '$TAG' does not match project version 'v$version'."
-            echo "Update <Version> in AsmLocator.csproj and DnLocator.csproj or push a matching tag."
-            exit 1
-          fi
+          for v in "$asm_version" "$dn_version"; do
+            if [ -z "$v" ]; then
+              echo "A package <Version> is missing (AsmLocator='$asm_version', DnLocator='$dn_version')."
+              exit 1
+            fi
+          done
 
           # A version containing '-' (e.g. 1.2.0-beta.1) is a pre-release.
-          if [[ "$version" == *-* ]]; then
+          # The GitHub release is marked as pre-release if either package is one.
+          if [[ "$asm_version" == *-* || "$dn_version" == *-* ]]; then
             prerelease=true
           else
             prerelease=false
           fi
 
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "AsmLocator $asm_version, DnLocator $dn_version (tag $GITHUB_REF_NAME)"
+          echo "asm_version=$asm_version" >> "$GITHUB_OUTPUT"
+          echo "dn_version=$dn_version" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
 
       - name: Restore
@@ -114,11 +105,12 @@ jobs:
       - name: Verify packages
         shell: bash
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          ASM_VERSION: ${{ steps.version.outputs.asm_version }}
+          DN_VERSION: ${{ steps.version.outputs.dn_version }}
         run: |
           for file in \
-            "dist/AsmLocator.${VERSION}.nupkg" "dist/AsmLocator.${VERSION}.snupkg" \
-            "dist/DnLocator.${VERSION}.nupkg" "dist/DnLocator.${VERSION}.snupkg"; do
+            "dist/AsmLocator.${ASM_VERSION}.nupkg" "dist/AsmLocator.${ASM_VERSION}.snupkg" \
+            "dist/DnLocator.${DN_VERSION}.nupkg" "dist/DnLocator.${DN_VERSION}.snupkg"; do
             if [ ! -f "$file" ]; then
               echo "Expected package not found: $file"
               ls -la dist
@@ -167,11 +159,15 @@ jobs:
       - name: Publish to NuGet
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-          VERSION: ${{ needs.build.outputs.version }}
+          ASM_VERSION: ${{ needs.build.outputs.asm_version }}
+          DN_VERSION: ${{ needs.build.outputs.dn_version }}
         run: |
-          for id in AsmLocator DnLocator; do
-            package="artifacts/${id}.${VERSION}.nupkg"
-            symbols="artifacts/${id}.${VERSION}.snupkg"
+          # "<package id>:<version>" pairs; each package has its own version.
+          for entry in "AsmLocator:${ASM_VERSION}" "DnLocator:${DN_VERSION}"; do
+            id="${entry%%:*}"
+            version="${entry#*:}"
+            package="artifacts/${id}.${version}.nupkg"
+            symbols="artifacts/${id}.${version}.snupkg"
 
             for file in "$package" "$symbols"; do
               if [ ! -f "$file" ]; then
@@ -198,22 +194,24 @@ jobs:
         with:
           # The tag already exists (it triggered this workflow).
           tag_name: ${{ github.ref_name }}
-          name: AsmLocator v${{ needs.build.outputs.version }}
+          name: AsmLocator ${{ github.ref_name }}
           body: |
-            ## AsmLocator v${{ needs.build.outputs.version }}
+            ## AsmLocator ${{ github.ref_name }}
+
+            | Package | Version | Built on |
+            |---|---|---|
+            | [AsmLocator](https://www.nuget.org/packages/AsmLocator/${{ needs.build.outputs.asm_version }}) | ${{ needs.build.outputs.asm_version }} | AsmResolver |
+            | [DnLocator](https://www.nuget.org/packages/DnLocator/${{ needs.build.outputs.dn_version }}) | ${{ needs.build.outputs.dn_version }} | dnlib |
 
             Install from NuGet:
 
             ```bash
             # AsmResolver flavour
-            dotnet add package AsmLocator --version ${{ needs.build.outputs.version }}
+            dotnet add package AsmLocator --version ${{ needs.build.outputs.asm_version }}
 
             # dnlib flavour
-            dotnet add package DnLocator --version ${{ needs.build.outputs.version }}
+            dotnet add package DnLocator --version ${{ needs.build.outputs.dn_version }}
             ```
-
-            - https://www.nuget.org/packages/AsmLocator/${{ needs.build.outputs.version }}
-            - https://www.nuget.org/packages/DnLocator/${{ needs.build.outputs.version }}
           files: |
             artifacts/*.nupkg
             artifacts/*.snupkg
