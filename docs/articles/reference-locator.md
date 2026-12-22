@@ -12,6 +12,7 @@ A compact index of everything on `AssemblyLocator`, its extension methods and it
 | `Module` | the underlying `ModuleDefinition` |
 | `Refresh()` | rebuild the cached type list after adding or removing types |
 | `Save(path)` | write the module to `path` (use a different path from the input) |
+| `Save(path, ModuleWriterOptions)` | **DnLocator only**: write with dnlib writer options |
 
 ## Lookup methods
 
@@ -35,7 +36,15 @@ A compact index of everything on `AssemblyLocator`, its extension methods and it
 
 Callback types: `Action<TypeDefinition>`, `Action<FieldDefinition>`, `Action<PropertyDefinition>`, `Action<EventDefinition>`, `Action<MethodDefinition>`, `Action<CilMethodBody>`, and `Action<CilMethodBody, InstructionMatch>` for `EditInstructions`.
 
-Search scope in short: `FindX`/`FindXs` search all types matching the `TypeSpec`; every `Get`, `Edit`, body and instruction method requires exactly one type, and then exactly one method or member. `FindLocals` and `FindParameters` search all matching methods. Details in [Find, Get and Edit](lookup-semantics.md#two-levels-the-type-then-the-member).
+Search scope in short: `FindX`/`FindXs` search all types matching the `TypeSpec`; every `Get`, `Edit` and instruction method requires exactly one type, and then exactly one method or member. `FindBody` is different: it uses the first matching method and returns `null` if there is none. `FindInstructions` and `FindPattern` throw when the method cannot be resolved. `FindLocals` and `FindParameters` search all matching methods. Details in [Find, Get and Edit](lookup-semantics.md#two-levels-the-type-then-the-member).
+
+## Imports you need
+
+| To use | AsmLocator (AsmResolver) | DnLocator (dnlib) |
+|---|---|---|
+| specs and the locator | `using AsmLocator;` | `using DnLocator;` |
+| instructions and bodies | `using AsmResolver.DotNet.Code.Cil;` | `using dnlib.DotNet.Emit;` |
+| opcodes | `using AsmResolver.PE.DotNet.Cil;` | `using dnlib.DotNet.Emit;` |
 
 ## Extension methods (`LocatorExtensions`)
 
@@ -63,7 +72,7 @@ Use specs directly on AsmResolver objects, without an `AssemblyLocator`. Each se
 
 | Exception | From |
 |---|---|
-| `MemberNotFoundException` | `GetX`, `EditX`, `GetBody`, `GetPattern`, `GetInstruction`, accessor lookups |
+| `MemberNotFoundException` | `GetX`, `EditX`, `FindInstructions`, `FindPattern`, accessor lookups |
 | `ArgumentNullException` | null spec, callback or argument |
 | `ArgumentException` | empty or `null`-containing pattern |
 | `RegexMatchTimeoutException` | wildcard or regex timeout (2 s) |

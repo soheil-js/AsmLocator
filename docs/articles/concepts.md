@@ -1,6 +1,6 @@
 # Concepts
 
-This page explains just enough about .NET assemblies to use AsmLocator confidently. If you already know what a method body and an opcode are, skim the tables and move on to [Getting started](getting-started.md).
+This page explains just enough about .NET assemblies to use AsmLocator confidently. If you already know what a method body and an opcode are, skim the tables and move on to the [Quick start](getting-started.md).
 
 ## Assemblies, modules, types and members
 
@@ -122,4 +122,4 @@ AsmLocator never hides AsmResolver. A found method is a real `MethodDefinition`;
 
 ## Next
 
-[Getting started](getting-started.md) takes you from an empty project to a working query.
+The [Quick start](getting-started.md) takes you from an empty project to a working query.

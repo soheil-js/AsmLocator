@@ -58,11 +58,15 @@ The two levels behave slightly differently, and this is the most important subtl
 |---|---|
 | `FindX`, `FindXs` | searches **every type** that matches the `TypeSpec` |
 | `GetX`, `EditX` | the `TypeSpec` must resolve to **exactly one** type; then the member must be unique in it |
-| Instruction and body lookups (`FindInstructions`, `GetBody`, `EditBody`, `FindPattern`, ...) | require exactly one type **and** exactly one method |
+| `FindInstructions`, `FindPattern`, `GetInstruction`, `GetPattern`, `GetBody`, `EditBody`, `EditInstructions` | require exactly one type **and** exactly one method |
+| `FindBody` | takes the **first** matching method; returns `null` if there is no method or it has no body |
 
 So a broad `TypeSpec` such as `TypeSpec.ByName("*Service")` works with `FindMethods` (searching all matching types), but makes `GetMethod` throw an ambiguity error — even if only one of those types contains the method you want. When you need `GetX`, give the type a precise full name.
 
-One exception worth remembering: `FindLocals` and `FindParameters` search *all* methods that match the method spec, whereas `GetLocal` and `GetParameter` require a unique method.
+> [!IMPORTANT]
+> Despite their names, `FindInstructions` and `FindPattern` **throw** `MemberNotFoundException` when the method itself is missing, ambiguous or has no body. They return an empty list only when the method is found and nothing inside it matches.
+
+Also worth remembering: `FindLocals` and `FindParameters` search *all* methods that match the method spec, whereas `GetLocal` and `GetParameter` require a unique method.
 
 ## Lazy enumeration
 
@@ -81,7 +85,7 @@ Materialize the results when you need a stable snapshot, or when you will enumer
 var methods = locator.FindMethods(type, MethodSpec.ByName("Get*")).ToList();
 ```
 
-The instruction methods (`FindInstructions`, `FindPattern`, `GetPattern`) on `AssemblyLocator` already return a `List`, and their arguments are validated immediately.
+`FindInstructions` and `FindPattern` on `AssemblyLocator` are the exception: they search immediately and return a finished list.
 
 ## The type cache and `Refresh`
 

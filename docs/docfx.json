@@ -31,6 +31,7 @@
           "*.md",
           "toc.yml",
           "articles/**/*.md",
+          "tutorial/**/*.md",
           "articles/toc.yml"
         ]
       }

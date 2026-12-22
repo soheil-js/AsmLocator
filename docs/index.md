@@ -21,46 +21,19 @@ foreach (var call in calls)
 
 ## Where do I start?
 
-Pick the path that matches your experience. Every page builds on the one before it, so you can also simply read them top to bottom.
-
 | You are... | Read this |
 |---|---|
-| New to .NET assemblies and IL | [What is AsmLocator?](articles/introduction.md) → [Concepts](articles/concepts.md) → [Getting started](articles/getting-started.md) → [Tutorial](articles/tutorial.md) |
-| Comfortable with C#, new to AsmLocator | [Getting started](articles/getting-started.md) → [Tutorial](articles/tutorial.md) → [Specifications](articles/specifications.md) |
+| New to assemblies or IL | [Tutorial](tutorial/index.md), from lesson 1 |
+| Comfortable with C#, new to AsmLocator | [Quick start](articles/getting-started.md), then [Tutorial lesson 6](tutorial/06-find-get-errors.md) onwards (lesson 2 sets up the practice project) |
 | Looking for a specific task | [Cookbook](articles/cookbook.md) |
 | Hitting an error | [Troubleshooting](articles/troubleshooting.md) |
-| Looking for exact property and method names | [Specification reference](articles/reference-specs.md), [Locator reference](articles/reference-locator.md), [API reference](api/toc.yml) |
+| Looking up exact names | [Specification reference](articles/reference-specs.md), [Locator reference](articles/reference-locator.md), [API reference](api/toc.yml) |
 
-## The learning path
+## How the documentation is organized
 
-**Beginner**
-
-1. [What is AsmLocator?](articles/introduction.md) — the problem it solves and when to use it.
-2. [Concepts](articles/concepts.md) — assemblies, metadata and CIL in plain language.
-3. [Getting started](articles/getting-started.md) — install, load a file, run your first query.
-4. [Tutorial: your first patch](articles/tutorial.md) — explore, search, edit, save and verify a real assembly.
-
-**Intermediate**
-
-5. [Specifications](articles/specifications.md) — describing what you want.
-6. [String matching](articles/string-matching.md) — exact, wildcard, regex and custom matching.
-7. [Find, Get and Edit](articles/lookup-semantics.md) — the rules every lookup method follows.
-8. [Searching members](articles/searching-members.md) — types, fields, properties, events, methods, parameters and locals.
-9. [Searching CIL instructions](articles/cil-search.md) — single instructions and instruction patterns.
-10. [Editing assemblies](articles/editing.md) — changing method bodies and metadata safely.
-
-**Advanced**
-
-11. [Cookbook](articles/cookbook.md) — complete, copy-ready recipes.
-12. [Advanced topics](articles/advanced.md) — performance, custom predicates, obfuscated code, testing your patches.
-13. [Troubleshooting](articles/troubleshooting.md) — error messages and what they mean.
-
-**Reference**
-
-- [Specification reference](articles/reference-specs.md)
-- [Locator reference](articles/reference-locator.md)
-- [Glossary](articles/glossary.md)
-- [API reference](api/toc.yml)
+- **[Tutorial](tutorial/index.md)** — a 16-lesson course from beginner to advanced, with exercises.
+- **Guide** — topic by topic: [specifications](articles/specifications.md), [string matching](articles/string-matching.md), [lookup rules](articles/lookup-semantics.md), [members](articles/searching-members.md), [CIL search](articles/cil-search.md), [editing](articles/editing.md), [dnlib](articles/dnlib.md) and more.
+- **Reference** — compact tables of every spec, method and term.
 
 ## The core workflow in five lines
 

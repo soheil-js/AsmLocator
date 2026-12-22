@@ -46,10 +46,23 @@ These behaviours are covered by tests that run against both backends.
 
 ## What is not normalized
 
+- **Native members inside `Where`.** Normalization applies to spec properties only. In a predicate, dnlib's `method.Parameters` still **includes the hidden `this`**: an instance method with one declared parameter has `Parameters.Count == 2`. Prefer `ParameterCount`, or use `method.MethodSig.Params.Count`.
 - **Native objects in callbacks and predicates.** `Where(...)` predicates, `EditBody` callbacks and results are dnlib types, so creating instructions looks like dnlib code (`Instruction.Create(OpCodes.Nop)`), not AsmResolver code.
 - **`FullName` formatting of complex types.** Simple names, members and wildcards such as `*System.Console::WriteLine*` behave the same. For generic instantiations, arrays and by-ref types the two libraries may format names slightly differently, so patterns on those are worth testing against the backend you use.
 - **Saving.** `Save` uses dnlib's managed module writer (`ModuleDef.Write`). For special cases (for example mixed-mode modules) use `locator.Module` with dnlib's own writer options.
 - **Loading.** `FromFile` reads the file into memory, so the file is not kept locked and can be overwritten after loading.
+
+## Saving with writer options
+
+DnLocator adds a `Save` overload that accepts dnlib's `ModuleWriterOptions` (version 1.0.1 and later):
+
+```csharp
+using dnlib.DotNet.Writer;
+
+var options = new ModuleWriterOptions(locator.Module);
+options.MetadataOptions.Flags |= MetadataFlags.PreserveAll;   // keep metadata tokens and heaps
+locator.Save("MyApp.patched.dll", options);
+```
 
 ## For contributors: how the code is shared
 

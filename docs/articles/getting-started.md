@@ -1,6 +1,6 @@
-# Getting started
+# Quick start
 
-This page takes you from nothing to a working query in about five minutes.
+For readers who already know .NET metadata and CIL: a working query in about five minutes. New to these? Take the [Tutorial](../tutorial/index.md) instead.
 
 ## Requirements
 
@@ -17,14 +17,11 @@ cd MyFirstLocator
 
 ## Step 2 — Add AsmLocator
 
-AsmLocator is currently consumed as a project reference:
-
 ```bash
-dotnet add reference path/to/AsmLocator/src/AsmLocator/AsmLocator.csproj
+dotnet add package AsmLocator
 ```
 
-> [!NOTE]
-> Once the package is published on NuGet you will be able to use `dotnet add package AsmLocator` instead.
+For dnlib, install `DnLocator` instead (see [Using dnlib](dnlib.md)).
 
 ## Step 3 — Pick an assembly to inspect
 
@@ -103,6 +100,6 @@ locator.Save("Output.dll");
 
 ## Where next?
 
-- Want a guided hands-on session? Do the [Tutorial: your first patch](tutorial.md).
+- Want a guided hands-on session? Take the [Tutorial](../tutorial/index.md).
 - Want to understand the building blocks? Read [Specifications](specifications.md).
 - Hit an error? See [Troubleshooting](troubleshooting.md).

@@ -80,4 +80,4 @@ Reach for plain AsmResolver (via `locator.Module`) when you need to build new ty
 
 ## What next?
 
-[Concepts](concepts.md) explains the vocabulary — assembly, metadata, CIL, opcode, operand — in plain language. If you already know it, jump to [Getting started](getting-started.md).
+[Concepts](concepts.md) explains the vocabulary — assembly, metadata, CIL, opcode, operand — in plain language. If you already know it, jump to the [Quick start](getting-started.md). For a step-by-step course, start the [Tutorial](../tutorial/index.md).

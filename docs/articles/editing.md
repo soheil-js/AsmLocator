@@ -34,6 +34,19 @@ After `EditBody` or `EditInstructions`, AsmLocator calls `body.Instructions.Calc
 
 `EditInstructions` calls your callback once for each match, from the **last match to the first**. Edits near the end of the method therefore cannot shift the position of matches you have not processed yet.
 
+## Choosing the right opcode for a number
+
+When you change a constant, opcode and operand type must agree:
+
+| Value | Opcode | Operand |
+|---|---|---|
+| -1 | `ldc.i4.m1` | none (`null`) |
+| 0 to 8 | `ldc.i4.0` ... `ldc.i4.8` | none (`null`) |
+| -128 to 127 | `ldc.i4.s` | `sbyte` |
+| any `int` | `ldc.i4` | `int` |
+
+`ldc.i4` with an `int` operand is always valid, so it is the simplest choice.
+
 ## What stays your responsibility
 
 Recalculating offsets is not verification. Arbitrary edits can still produce invalid IL. You must make sure of:

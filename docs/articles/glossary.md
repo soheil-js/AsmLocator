@@ -10,6 +10,8 @@
 
 **Method body** — the CIL instructions, local variables and exception handlers of one method (`CilMethodBody`).
 
+**Importing** — creating a reference in a module to a type or member defined elsewhere, so that instructions can use it.
+
 **Instruction** — one CIL operation: an opcode plus an optional operand (`CilInstruction`).
 
 **Opcode** — the operation an instruction performs, such as `ldstr` or `call`. Its text name is the **mnemonic**.
@@ -39,6 +41,8 @@
 **Special name** — a flag on methods that are accessors (`get_X`), operators (`op_Implicit`) or constructors.
 
 **Obfuscation** — deliberate renaming and restructuring of code to make analysis harder. Describe such targets by structure, not by name.
+
+**State machine** — the type the compiler generates for `async` and iterator methods; the logic is in its `MoveNext` method.
 
 **Strong name** — an assembly signature that identifies it by name, version and public key token. Editing an assembly invalidates it.
 

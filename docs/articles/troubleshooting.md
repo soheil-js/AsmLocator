@@ -12,7 +12,7 @@ The spec matched nothing. Work through this checklist:
    foreach (var m in locator.FindMethods(type, new MethodSpec())) Console.WriteLine($"{m.Name}  {m.FullName}");
    ```
 2. **Full name or simple name?** `TypeSpec.ByName("Greeter")` compares the simple name; `ByFullName` needs `Sample.Greeter` including the namespace.
-3. **Nested types** use `+`: `Sample.Outer+Inner`, not `Sample.Outer.Inner`.
+3. **Nested types** use `+`: `Sample.Outer+Inner`, not `Sample.Outer.Inner`. Their `Namespace` is empty.
 4. **Generic types** carry their arity: ``List`1``, not `List`.
 5. **Case matters.** `greet` does not match `Greet`.
 6. **Type names are CLR names**: `System.Int32`, not `int`; `System.String`, not `string`.
@@ -103,6 +103,15 @@ Body constraints and instruction searches decode method bodies. Add cheap constr
 ## My results change when I edit while looping
 
 You are iterating a lazy `FindXs` sequence while changing what it searches. Call `.ToList()` first, then edit.
+
+## `CS0246` or `CS0103` on `CilOpCodes`, `CilInstruction` or `CilCode`
+
+These types come from AsmResolver, not AsmLocator. Add:
+
+```csharp
+using AsmResolver.DotNet.Code.Cil;   // CilInstruction, CilMethodBody
+using AsmResolver.PE.DotNet.Cil;     // CilOpCodes, CilCode
+```
 
 ## Still stuck?
 

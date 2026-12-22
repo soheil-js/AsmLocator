@@ -1,6 +1,6 @@
 # Specification reference
 
-Every spec property is optional. **Unset means unconstrained**; constraints combine with AND. `Where` runs last, on candidates that passed everything else.
+Type names below are the AsmResolver ones; for DnLocator see the [name mapping](dnlib.md). Every spec property is optional. **Unset means unconstrained**; constraints combine with AND. `Where` runs last, on candidates that passed everything else.
 
 Common conversions: a `string` converts implicitly to `StringMatcher` (exact, or wildcard if it contains `*` or `?`), and to `TypeSpec` (full name), `MethodSpec`/`FieldSpec`/`PropertySpec`/`EventSpec` (name), `ParameterSpec`/`LocalSpec` (type full name).
 
@@ -10,7 +10,7 @@ Candidate: `TypeDefinition`.
 
 | Property | Type | Constrains |
 |---|---|---|
-| `Namespace` | `StringMatcher?` | namespace |
+| `Namespace` | `StringMatcher?` | namespace (empty for nested types) |
 | `Name` | `StringMatcher?` | simple name (generic arity included) |
 | `FullName` | `StringMatcher?` | full name; nested types use `+` |
 | `BaseType` | `StringMatcher?` | full name of the base type |
@@ -51,6 +51,8 @@ Candidate: `MethodDefinition` (methods and constructors).
 | `Locals` | `IReadOnlyList<LocalSpec>?` | every spec must match at least one local (requires a body) |
 | `BodyContains` | `IReadOnlyList<InstructionSpec>?` | every spec must match at least one instruction; order ignored (requires a body) |
 | `Where` | `Func<MethodDefinition, bool>?` | custom predicate |
+
+A `*` parameter type means any type at that position. `Constructor()` without arguments matches only the parameterless constructor.
 
 Factories: `ByName(name)`, `Of(name)`, `Of(name, params string[] parameterTypes)`, `NoParameters(name)`, `WithParameters(name, params ParameterSpec[])`, `Constructor(params string[])`, `StaticConstructor()`. Implicit from `string` = `ByName`.
 

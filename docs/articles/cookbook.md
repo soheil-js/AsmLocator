@@ -1,6 +1,6 @@
 # Cookbook
 
-Complete, copy-ready recipes. Each one stands alone. They assume:
+Complete, copy-ready recipes. Each one stands alone. If a recipe is unclear, the [Tutorial](../tutorial/index.md) introduces the ideas step by step. They assume:
 
 ```csharp
 using AsmLocator;

@@ -122,6 +122,8 @@ A `*` as a parameter type means "any type" in that position: `MethodSpec.Of("Cop
 
 The `this` reference is **not** counted as a parameter.
 
+`MethodSpec.Constructor()` with no arguments means the **parameterless** constructor, not "any constructor". For any constructor use `new MethodSpec { IsConstructor = true }`.
+
 ### Looking inside the method body
 
 Two constraints read the method body instead of the metadata:

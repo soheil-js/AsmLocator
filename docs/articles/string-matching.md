@@ -101,6 +101,7 @@ The most common reason a pattern "does not work" is that the text it is matched 
 
 Notes:
 
+- A **nested** type has an empty `Namespace`. Select it with `FullName` (`Sample.Outer+Inner`) or `DeclaringType`, not with `Namespace`.
 - Attribute matching looks at the **full name of the attribute type**, e.g. `System.ObsoleteAttribute`, including the `Attribute` suffix.
 - Interface matching looks only at interfaces **declared directly** on the type, not those inherited from a base type.
 - Type names inside signatures are the CLR names, e.g. `System.Int32`, not the C# keyword `int`.
